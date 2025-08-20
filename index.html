@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image to Text Extractor</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Image to Text Extractor</h1>
+            <p>Upload up to 20 images and extract text with high accuracy</p>
+        </header>
+
+        <div class="upload-container">
+            <div class="drop-area" id="dropArea">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <h3>Drag & Drop Images Here</h3>
+                <p>or</p>
+                <button class="btn" id="selectFilesBtn">Select Images</button>
+                <input type="file" id="fileInput" accept="image/*" multiple style="display: none;">
+                <p class="file-info">Supports: JPG, PNG, BMP, GIF (Max 20 images)</p>
+            </div>
+        </div>
+
+        <div class="progress-container" id="progressContainer" style="display: none;">
+            <h3>Processing Images</h3>
+            <div class="progress-grid" id="progressGrid">
+                <!-- Progress items will be added here dynamically -->
+            </div>
+        </div>
+
+        <div class="results-container" id="resultsContainer" style="display: none;">
+            <div class="results-header">
+                <h3>Extracted Text Results</h3>
+                <button class="btn download-btn" id="downloadAllBtn">
+                    <i class="fas fa-download"></i> Download All Text
+                </button>
+            </div>
+            <div class="results-grid" id="resultsGrid">
+                <!-- Results will be added here dynamically -->
+            </div>
+        </div>
+
+        <div class="api-selector">
+            <label for="apiSelect">OCR Engine:</label>
+            <select id="apiSelect">
+                <option value="tesseract">Tesseract.js (Client-side)</option>
+                <option value="ocrspace">OCR.space API (More Accurate)</option>
+            </select>
+            <div class="api-key-container" id="apiKeyContainer" style="display: none;">
+                <label for="apiKey">API Key:</label>
+                <input type="password" id="apiKey" placeholder="Enter your OCR.space API key">
+                <small>Get a free API key from <a href="https://ocr.space/ocrapi" target="_blank">ocr.space</a></small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading spinner overlay -->
+    <div class="overlay" id="overlay" style="display: none;">
+        <div class="spinner"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
