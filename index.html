@@ -4,14 +4,410 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Image to Text Extractor</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Base Styles */
+        :root {
+            --primary-color: #4a6fa5;
+            --secondary-color: #6b8cae;
+            --accent-color: #ff7e5f;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --error-color: #dc3545;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f7fa;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: var(--secondary-color);
+        }
+
+        /* Upload Area */
+        .upload-container {
+            margin-bottom: 30px;
+        }
+
+        .drop-area {
+            border: 2px dashed var(--secondary-color);
+            border-radius: var(--border-radius);
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            background-color: rgba(106, 140, 174, 0.05);
+        }
+
+        .drop-area:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(106, 140, 174, 0.1);
+        }
+
+        .drop-area i {
+            font-size: 48px;
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+        }
+
+        .drop-area h3 {
+            margin-bottom: 10px;
+            color: var(--dark-color);
+        }
+
+        .drop-area p {
+            margin: 10px 0;
+            color: var(--secondary-color);
+        }
+
+        .file-info {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-top: 15px;
+        }
+
+        /* Buttons */
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 16px;
+            transition: var(--transition);
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background-color: #3a5a8f;
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .download-btn {
+            background-color: var(--success-color);
+        }
+
+        .download-btn:hover {
+            background-color: #218838;
+        }
+
+        /* Progress Container */
+        .progress-container {
+            margin-bottom: 30px;
+        }
+
+        .progress-container h3 {
+            margin-bottom: 15px;
+            color: var(--dark-color);
+        }
+
+        .progress-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 10px;
+            border: 1px solid #eee;
+            border-radius: var(--border-radius);
+        }
+
+        .progress-item {
+            border: 1px solid #dee2e6;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            background-color: white;
+        }
+
+        .progress-item img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-right: 15px;
+        }
+
+        .progress-info {
+            flex: 1;
+        }
+
+        .progress-info p {
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background-color: #e9ecef;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0;
+            transition: width 0.3s ease;
+        }
+
+        /* Results Container */
+        .results-container {
+            margin-bottom: 30px;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .results-header h3 {
+            color: var(--dark-color);
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            max-height: 600px;
+            overflow-y: auto;
+            padding: 10px;
+            border: 1px solid #eee;
+            border-radius: var(--border-radius);
+        }
+
+        .result-card {
+            border: 1px solid #dee2e6;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            background-color: white;
+        }
+
+        .result-image {
+            width: 100%;
+            height: 150px;
+            object-fit: contain;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            border: 1px solid #dee2e6;
+        }
+
+        .result-text {
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            border: 1px solid #dee2e6;
+        }
+
+        .result-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+
+        .result-actions button {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+
+        .copy-btn {
+            background-color: var(--secondary-color);
+        }
+
+        .copy-btn:hover {
+            background-color: #5a7a9e;
+        }
+
+        /* API Selector */
+        .api-selector {
+            margin-top: 30px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: var(--border-radius);
+        }
+
+        .api-selector label {
+            margin-right: 10px;
+        }
+
+        .api-selector select {
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: 1px solid #ced4da;
+            background-color: white;
+        }
+
+        .api-key-container {
+            margin-top: 10px;
+        }
+
+        .api-key-container input {
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: 1px solid #ced4da;
+            width: 300px;
+            max-width: 100%;
+        }
+
+        .api-key-container small {
+            display: block;
+            margin-top: 5px;
+            color: #6c757d;
+        }
+
+        /* Overlay and Spinner */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Batch Controls */
+        .batch-controls {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: var(--border-radius);
+        }
+
+        .batch-info {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            .progress-grid,
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .results-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .results-header h3 {
+                margin-bottom: 10px;
+            }
+
+            .api-key-container input {
+                width: 100%;
+            }
+            
+            .batch-controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+            gap: 10px;
+        }
+        
+        .pagination button {
+            padding: 8px 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .pagination button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+    </style>
 </head>
 <body>
     <div class="container">
         <header>
             <h1>Image to Text Extractor</h1>
-            <p>Upload up to 20 images and extract text with high accuracy</p>
+            <p>Upload up to 100 images and extract text with high accuracy</p>
         </header>
 
         <div class="upload-container">
@@ -21,12 +417,12 @@
                 <p>or</p>
                 <button class="btn" id="selectFilesBtn">Select Images</button>
                 <input type="file" id="fileInput" accept="image/*" multiple style="display: none;">
-                <p class="file-info">Supports: JPG, PNG, BMP, GIF (Max 20 images)</p>
+                <p class="file-info">Supports: JPG, PNG, BMP, GIF (Max 100 images)</p>
             </div>
         </div>
 
         <div class="progress-container" id="progressContainer" style="display: none;">
-            <h3>Processing Images</h3>
+            <h3>Processing Images <span class="batch-info" id="processingInfo"></span></h3>
             <div class="progress-grid" id="progressGrid">
                 <!-- Progress items will be added here dynamically -->
             </div>
@@ -34,11 +430,20 @@
 
         <div class="results-container" id="resultsContainer" style="display: none;">
             <div class="results-header">
-                <h3>Extracted Text Results</h3>
+                <h3>Extracted Text Results <span class="batch-info" id="resultsInfo"></span></h3>
                 <button class="btn download-btn" id="downloadAllBtn">
                     <i class="fas fa-download"></i> Download All Text
                 </button>
             </div>
+            
+            <div class="batch-controls" id="batchControls" style="display: none;">
+                <div>Showing <span id="currentRange">1-20</span> of <span id="totalResults">0</span> results</div>
+                <div class="pagination" id="pagination">
+                    <button id="prevPageBtn" disabled>Previous</button>
+                    <button id="nextPageBtn">Next</button>
+                </div>
+            </div>
+            
             <div class="results-grid" id="resultsGrid">
                 <!-- Results will be added here dynamically -->
             </div>
@@ -61,9 +466,470 @@
     <!-- Loading spinner overlay -->
     <div class="overlay" id="overlay" style="display: none;">
         <div class="spinner"></div>
+        <div style="color: white; margin-left: 15px;" id="overlayText">Processing...</div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
-    <script src="script.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <script>
+        // DOM Elements
+        const dropArea = document.getElementById('dropArea');
+        const fileInput = document.getElementById('fileInput');
+        const selectFilesBtn = document.getElementById('selectFilesBtn');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressGrid = document.getElementById('progressGrid');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const resultsGrid = document.getElementById('resultsGrid');
+        const downloadAllBtn = document.getElementById('downloadAllBtn');
+        const overlay = document.getElementById('overlay');
+        const apiSelect = document.getElementById('apiSelect');
+        const apiKeyContainer = document.getElementById('apiKeyContainer');
+        const apiKeyInput = document.getElementById('apiKey');
+        const processingInfo = document.getElementById('processingInfo');
+        const resultsInfo = document.getElementById('resultsInfo');
+        const batchControls = document.getElementById('batchControls');
+        const currentRange = document.getElementById('currentRange');
+        const totalResults = document.getElementById('totalResults');
+        const prevPageBtn = document.getElementById('prevPageBtn');
+        const nextPageBtn = document.getElementById('nextPageBtn');
+        const overlayText = document.getElementById('overlayText');
+
+        // Global variables
+        const MAX_FILES = 100;
+        const RESULTS_PER_PAGE = 20;
+        let filesToProcess = [];
+        let processingInProgress = false;
+        let results = [];
+        let currentPage = 1;
+
+        // Event Listeners
+        selectFilesBtn.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', handleFileSelect);
+        dropArea.addEventListener('dragover', handleDragOver);
+        dropArea.addEventListener('dragleave', handleDragLeave);
+        dropArea.addEventListener('drop', handleDrop);
+        downloadAllBtn.addEventListener('click', downloadAllText);
+        apiSelect.addEventListener('change', toggleApiKeyField);
+        prevPageBtn.addEventListener('click', () => changePage(currentPage - 1));
+        nextPageBtn.addEventListener('click', () => changePage(currentPage + 1));
+
+        // Toggle API key field based on selected OCR engine
+        function toggleApiKeyField() {
+            if (apiSelect.value === 'ocrspace') {
+                apiKeyContainer.style.display = 'block';
+            } else {
+                apiKeyContainer.style.display = 'none';
+            }
+        }
+
+        // Handle file selection via input
+        function handleFileSelect(e) {
+            const files = Array.from(e.target.files);
+            prepareFiles(files);
+        }
+
+        // Handle drag over
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            dropArea.classList.add('dragover');
+        }
+
+        // Handle drag leave
+        function handleDragLeave(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            dropArea.classList.remove('dragover');
+        }
+
+        // Handle drop
+        function handleDrop(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            dropArea.classList.remove('dragover');
+            
+            const files = Array.from(e.dataTransfer.files);
+            prepareFiles(files);
+        }
+
+        // Prepare files for processing
+        function prepareFiles(files) {
+            // Filter out non-image files
+            const imageFiles = files.filter(file => file.type.startsWith('image/'));
+            
+            if (imageFiles.length === 0) {
+                alert('Please select image files only (JPG, PNG, BMP, GIF)');
+                return;
+            }
+            
+            // Check if total files exceed limit
+            if (filesToProcess.length + imageFiles.length > MAX_FILES) {
+                alert(`You can upload a maximum of ${MAX_FILES} images at once.`);
+                return;
+            }
+            
+            // Add new files to the queue
+            filesToProcess = [...filesToProcess, ...imageFiles];
+            
+            // Update UI
+            updateProgressUI();
+            
+            // If not already processing, start
+            if (!processingInProgress) {
+                processFiles();
+            }
+        }
+
+        // Update progress UI
+        function updateProgressUI() {
+            // Clear previous progress items
+            progressGrid.innerHTML = '';
+            
+            // Add progress items for each file
+            filesToProcess.forEach((file, index) => {
+                const progressItem = document.createElement('div');
+                progressItem.className = 'progress-item';
+                
+                // Create thumbnail
+                const img = document.createElement('img');
+                img.src = URL.createObjectURL(file);
+                
+                // Create progress info
+                const progressInfo = document.createElement('div');
+                progressInfo.className = 'progress-info';
+                
+                const fileName = document.createElement('p');
+                fileName.textContent = file.name.length > 20 
+                    ? file.name.substring(0, 17) + '...' 
+                    : file.name;
+                
+                const status = document.createElement('p');
+                status.textContent = 'Waiting...';
+                status.id = `status-${index}`;
+                
+                const progressBar = document.createElement('div');
+                progressBar.className = 'progress-bar';
+                
+                const progressBarFill = document.createElement('div');
+                progressBarFill.className = 'progress-bar-fill';
+                progressBarFill.id = `progress-${index}`;
+                
+                progressBar.appendChild(progressBarFill);
+                
+                progressInfo.appendChild(fileName);
+                progressInfo.appendChild(status);
+                progressInfo.appendChild(progressBar);
+                
+                progressItem.appendChild(img);
+                progressItem.appendChild(progressInfo);
+                
+                progressGrid.appendChild(progressItem);
+            });
+            
+            // Update processing info
+            processingInfo.textContent = `(${filesToProcess.length} images)`;
+            
+            // Show progress container
+            progressContainer.style.display = 'block';
+        }
+
+        // Process files in the queue
+        async function processFiles() {
+            if (filesToProcess.length === 0 || processingInProgress) return;
+            
+            processingInProgress = true;
+            overlay.style.display = 'flex';
+            
+            try {
+                // Process each file sequentially
+                for (let i = 0; i < filesToProcess.length; i++) {
+                    const file = filesToProcess[i];
+                    overlayText.textContent = `Processing ${i+1} of ${filesToProcess.length}: ${file.name}`;
+                    await processSingleFile(file, i);
+                }
+                
+                // Show results when all files are processed
+                showResults();
+            } catch (error) {
+                console.error('Error processing files:', error);
+                alert('An error occurred while processing files. Please try again.');
+            } finally {
+                processingInProgress = false;
+                overlay.style.display = 'none';
+                filesToProcess = [];
+                overlayText.textContent = 'Processing...';
+            }
+        }
+
+        // Process a single file
+        async function processSingleFile(file, index) {
+            return new Promise(async (resolve) => {
+                try {
+                    // Update status to processing
+                    const statusElement = document.getElementById(`status-${index}`);
+                    const progressElement = document.getElementById(`progress-${index}`);
+                    
+                    statusElement.textContent = 'Processing...';
+                    
+                    let text = '';
+                    const selectedApi = apiSelect.value;
+                    
+                    if (selectedApi === 'tesseract') {
+                        // Use Tesseract.js
+                        text = await processWithTesseract(file, progressElement);
+                    } else if (selectedApi === 'ocrspace') {
+                        // Use OCR.space API
+                        text = await processWithOcrSpace(file, progressElement);
+                    }
+                    
+                    // Store result
+                    results.push({
+                        fileName: file.name,
+                        fileUrl: URL.createObjectURL(file),
+                        text: text
+                    });
+                    
+                    // Update status to completed
+                    statusElement.textContent = 'Completed';
+                    progressElement.style.width = '100%';
+                    
+                    resolve();
+                } catch (error) {
+                    console.error(`Error processing file ${file.name}:`, error);
+                    
+                    // Update status to error
+                    const statusElement = document.getElementById(`status-${index}`);
+                    statusElement.textContent = 'Error';
+                    statusElement.style.color = 'var(--error-color)';
+                    
+                    // Store result with error message
+                    results.push({
+                        fileName: file.name,
+                        fileUrl: URL.createObjectURL(file),
+                        text: `Error extracting text: ${error.message}`
+                    });
+                    
+                    resolve();
+                }
+            });
+        }
+
+        // Process image with Tesseract.js
+        async function processWithTesseract(file, progressElement) {
+            return new Promise((resolve, reject) => {
+                Tesseract.recognize(
+                    file,
+                    'eng', // Language (English)
+                    {
+                        logger: m => {
+                            if (m.status === 'recognizing text') {
+                                const progress = Math.round(m.progress * 100);
+                                progressElement.style.width = `${progress}%`;
+                            }
+                        }
+                    }
+                ).then(({ data: { text } }) => {
+                    resolve(text);
+                }).catch(err => {
+                    reject(err);
+                });
+            });
+        }
+
+        // Process image with OCR.space API
+        async function processWithOcrSpace(file, progressElement) {
+            const apiKey = apiKeyInput.value.trim();
+            
+            if (!apiKey) {
+                throw new Error('Please enter your OCR.space API key');
+            }
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('language', 'eng');
+            formData.append('isOverlayRequired', 'false');
+            formData.append('OCREngine', '2'); // Engine 2 is more accurate
+            
+            // Show progress (OCR.space doesn't provide detailed progress)
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 5;
+                if (progress >= 95) progress = 95;
+                progressElement.style.width = `${progress}%`;
+            }, 200);
+            
+            try {
+                const response = await fetch('https://api.ocr.space/parse/image', {
+                    method: 'POST',
+                    headers: {
+                        'apikey': apiKey
+                    },
+                    body: formData
+                });
+                
+                clearInterval(interval);
+                progressElement.style.width = '100%';
+                
+                const data = await response.json();
+                
+                if (!response.ok || data.IsErroredOnProcessing) {
+                    throw new Error(data.ErrorMessage || 'Failed to process image');
+                }
+                
+                if (data.ParsedResults && data.ParsedResults.length > 0) {
+                    return data.ParsedResults[0].ParsedText;
+                } else {
+                    throw new Error('No text found in image');
+                }
+            } catch (error) {
+                clearInterval(interval);
+                throw error;
+            }
+        }
+
+        // Show results in the UI
+        function showResults() {
+            // Update results info
+            resultsInfo.textContent = `(${results.length} images processed)`;
+            totalResults.textContent = results.length;
+            
+            // Show batch controls if we have more than one page
+            if (results.length > RESULTS_PER_PAGE) {
+                batchControls.style.display = 'flex';
+            } else {
+                batchControls.style.display = 'none';
+            }
+            
+            // Show the first page of results
+            displayResultsPage(1);
+            
+            // Show results container
+            resultsContainer.style.display = 'block';
+        }
+        
+        // Display a specific page of results
+        function displayResultsPage(page) {
+            currentPage = page;
+            
+            // Calculate start and end indices
+            const startIndex = (page - 1) * RESULTS_PER_PAGE;
+            const endIndex = Math.min(startIndex + RESULTS_PER_PAGE, results.length);
+            
+            // Update range display
+            currentRange.textContent = `${startIndex + 1}-${endIndex}`;
+            
+            // Update pagination buttons
+            prevPageBtn.disabled = page === 1;
+            nextPageBtn.disabled = endIndex >= results.length;
+            
+            // Clear previous results
+            resultsGrid.innerHTML = '';
+            
+            // Add result cards for the current page
+            for (let i = startIndex; i < endIndex; i++) {
+                const result = results[i];
+                const resultCard = document.createElement('div');
+                resultCard.className = 'result-card';
+                
+                // Image
+                const img = document.createElement('img');
+                img.src = result.fileUrl;
+                img.alt = result.fileName;
+                img.className = 'result-image';
+                
+                // Text content
+                const textContent = document.createElement('div');
+                textContent.className = 'result-text';
+                textContent.textContent = result.text || 'No text extracted';
+                
+                // Actions
+                const actions = document.createElement('div');
+                actions.className = 'result-actions';
+                
+                const copyBtn = document.createElement('button');
+                copyBtn.className = 'btn copy-btn';
+                copyBtn.innerHTML = '<i class="fas fa-copy"></i> Copy Text';
+                copyBtn.addEventListener('click', () => {
+                    navigator.clipboard.writeText(result.text)
+                        .then(() => {
+                            const originalText = copyBtn.innerHTML;
+                            copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                            setTimeout(() => {
+                                copyBtn.innerHTML = originalText;
+                            }, 2000);
+                        })
+                        .catch(err => {
+                            console.error('Failed to copy text:', err);
+                        });
+                });
+                
+                const downloadBtn = document.createElement('button');
+                downloadBtn.className = 'btn download-btn';
+                downloadBtn.innerHTML = '<i class="fas fa-download"></i> Download';
+                downloadBtn.addEventListener('click', () => {
+                    downloadText(result.text, result.fileName.replace(/\.[^/.]+$/, '') + '.txt');
+                });
+                
+                actions.appendChild(copyBtn);
+                actions.appendChild(downloadBtn);
+                
+                resultCard.appendChild(img);
+                resultCard.appendChild(textContent);
+                resultCard.appendChild(actions);
+                
+                resultsGrid.appendChild(resultCard);
+            }
+        }
+        
+        // Change results page
+        function changePage(page) {
+            const totalPages = Math.ceil(results.length / RESULTS_PER_PAGE);
+            if (page < 1 || page > totalPages) return;
+            displayResultsPage(page);
+        }
+
+        // Download all extracted text as a single file
+        function downloadAllText() {
+            if (results.length === 0) {
+                alert('No results to download');
+                return;
+            }
+            
+            let allText = '';
+            
+            results.forEach(result => {
+                allText += `=== ${result.fileName} ===\n\n`;
+                allText += result.text + '\n\n\n';
+            });
+            
+            downloadText(allText, 'extracted_texts.txt');
+        }
+
+        // Helper function to download text as file
+        function downloadText(text, filename) {
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            
+            setTimeout(() => {
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 100);
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if Tesseract is loaded
+            if (typeof Tesseract === 'undefined') {
+                console.error('Tesseract.js not loaded');
+                alert('Error: Tesseract.js library failed to load. Please refresh the page.');
+            }
+        });
+    </script>
 </body>
 </html>
